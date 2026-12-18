@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5579296c22271f53602fbba689f4acc87ba3c369bf55b8c798a98f92f0a26437 -->
+<!-- phil-dev source-sha256=039c83ca4f896140d5d8d9980621e2f25b0aa1f4084bdda74c67f32cd046accd -->
 # Jouer
 
 ## À son rythme
@@ -61,6 +61,13 @@ vrai pour celles qui ne comptent pas, pour qu'un écouteur qui attribue un insig
 parties démarrées en même temps ne comptent jamais toutes deux : le dépôt refuse une seconde partie à la même
 tentative, et `start()` compte de nouveau et prend la tentative suivante, jusqu'à `SelfPacedQuizzes::ATTEMPTS` fois.
 
+Une partie d'entraînement ne dit rien tant que la partie qui compte du membre n'est pas terminée : ses réponses seraient
+celles que demande la partie ouverte. `answer()` renvoie null pour chacune de ses réponses, la dernière comprise, quel
+que soit le `Feedback`, et `results()` et `result()` la refusent avec `QuizRefused` jusqu'à la fin de la partie qui
+compte ; son `QuizCompleted` n'est alors jamais parfait, et aucun `PerfectScore` n'est envoyé pour elle, puisqu'une
+célébration dirait son score. Une fois la partie qui compte terminée, ou effacée avec le membre, les parties
+d'entraînement se montrent comme les autres.
+
 ### Effacer un membre
 
 `SelfPacedQuizzes::erasePlayer()` supprime toutes les parties d'un membre et renvoie combien il y en avait, quand son
@@ -75,7 +82,6 @@ moment jusqu'à sa fin ; celui qui arrive en retard manque les questions déjà 
 l'a saisi : les espaces et les traits d'union entre les chiffres sont écartés (`123 456`, `123-456`), et une saisie qui
 n'est pas faite de six chiffres ASCII une fois ceux-ci écartés, ou qui dépasse 16 octets, est refusée avec
 `InvalidQuiz` avant qu'aucun dépôt soit interrogé ; `Pin::parse()` la lit de la même façon pour un formulaire.
-
 
 ```php
 $session = $live->open('night-12', 'lore');
@@ -128,7 +134,6 @@ Un événement de la fin peut donc être envoyé plus d'une fois. Les écouteurs
 porte une `key()`, la même chaque fois qu'il est envoyé de nouveau (`night-12/finished`,
 `trivia/night-12/member:44/completed`), et un écouteur qui donne des points ou un badge le fait une fois par clé.
 
-
 Une session accepte jusqu'à 1 000 joueurs. Beaucoup de joueurs répondent en même temps : chaque réponse est une
 nouvelle version de la session, et `LiveQuizzes` relit la session et refait le changement quand une autre réponse a été
 enregistrée avant, jusqu'à huit fois ; voir [Stockage](storing.md).
@@ -139,10 +144,9 @@ Un invité joue en direct seulement, sous un pseudonyme de 1 à 24 caractères, 
 caractères de contrôle ni invisibles, pris une seule fois par session quelle que soit sa casse. L'application donne à
 l'invité un identifiant opaque ; le pseudonyme ne quitte jamais la session, et aucun événement ne le porte.
 
-
 Une fois la session terminée, `GuestInvited` dit à l'application de proposer à l'invité de devenir membre. S'il accepte,
-`LiveQuizzes::claimGuest()` donne la place, l'équipe et les réponses de l'invité au membre, sauf si le membre a déjà joué la
-session ; la session oublie alors le pseudonyme.
+`LiveQuizzes::claimGuest()` donne la place, l'équipe et les réponses de l'invité au membre, sauf si le membre a déjà
+joué la session ; la session oublie alors le pseudonyme.
 
 ### Filtrer les pseudonymes
 
@@ -200,7 +204,6 @@ Le score le plus élevé vient d'abord, puis le moins de millisecondes ; les éq
 (1, 1, 3). Un `Team\TeamStanding` contient le rang, l'équipe, son score, les réponses de ses joueurs entièrement
 bonnes, son temps et son nombre de joueurs. `members($team)` énumère les joueurs d'une équipe, `teamOf($player)` l'équipe
 d'un joueur. À la fin, `TeamWon` est envoyé pour chaque équipe au premier rang avec un score supérieur à 0.
-
 
 ## Les classements
 
